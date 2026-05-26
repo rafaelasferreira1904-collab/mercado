@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Supermercado Digital</title>
+
+<style>
+
+body{
+  font-family:Arial;
+  margin:0;
+  text-align:center;
+  overflow-x:hidden;
+  background:#eef2f3;
+}
+
+/* START */
+#start{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  background:#111;
+  color:white;
+}
+
+#start button{
+  padding:15px 25px;
+  margin:10px;
+  font-size:18px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+}
+
+/* ENTRADA */
+#entrada{
+  height:100vh;
+  width:100vw;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+
+  background-image:url('https://images.unsplash.com/photo-1578916171728-46686eac8d58');
+  background-size:cover;
+  background-position:center;
+
+  position:relative;
+  color:white;
+}
+
+#entrada::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.55);
+}
+
+#entrada *{
+  position:relative;
+  z-index:1;
+}
+
+/* APP */
+#app{
+  display:none;
+  min-height:100vh;
+  padding-bottom:50px;
+}
+
+#teacherPanel,
+#painel,
+#missoesBox,
+#carrinhoBox,
+#caixa{
+  background:white;
+  width:380px;
+  margin:10px auto;
+  padding:10px;
+  border-radius:10px;
+}
+
+.categoria{
+  display:inline-block;
+  padding:12px;
+  margin:10px;
+  background:white;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.produto{
+  display:inline-block;
+  width:180px;
+  background:white;
+  margin:10px;
+  padding:10px;
+  border-radius:10px;
+}
+
+img{
+  width:100%;
+  height:120px;
+  object-fit:cover;
+}
+
+.rotulo{
+  font-size:12px;
+  background:#ffcc00;
+  padding:3px;
+  border-radius:5px;
+  margin-top:5px;
+  display:inline-block;
+}
+
+button{margin:5px;padding:8px;cursor:pointer;}
+input{width:90%;margin:4px;padding:6px;}
+
+</style>
+</head>
+
+<body>
+
+<!-- START -->
+<div id="start">
+<h1>🛒 Supermercado Digital</h1>
+<button onclick="modoAluno()">👨‍🎓 Aluno</button>
+<button onclick="modoProfessor()">👩‍🏫 Professor</button>
+</div>
+
+<!-- ENTRADA -->
+<div id="entrada">
+<h1>🚪 Entrar no supermercado</h1>
+<button onclick="entrar()">ENTRAR</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<h1>🛒 Supermercado</h1>
+
+<div id="painel">
+💰 Dinheiro: <span id="dinheiro">30</span>€ <br>
+🧾 Total: <span id="total">0.00</span>€ <br>
+🏆 Pontos: <span id="pontos">0</span>
+</div>
+
+<!-- PROFESSOR -->
+<div id="teacherPanel" style="display:none">
+
+<h3>👩‍🏫 Criar Produto</h3>
+<input id="nome" placeholder="Nome">
+<input id="preco" placeholder="Preço">
+<input id="img" placeholder="Imagem URL">
+<input id="categoria" placeholder="Categoria">
+<input id="rotulo" placeholder="Rótulo">
+<button onclick="adicionar()">Adicionar</button>
+
+<hr>
+
+<h3>🎯 Criar Missão</h3>
+<input id="missao">
+<button onclick="criarMissao()">Criar</button>
+
+<hr>
+
+<h3>🏪 Criar Secção</h3>
+<input id="novaSecao">
+<button onclick="criarSecao()">Criar</button>
+
+</div>
+
+<!-- MISSÕES -->
+<div id="missoesBox">
+<h3>🎯 Missões</h3>
+<div id="listaMissoes"></div>
+</div>
+
+<h2>🏪 Secções</h2>
+<div id="menuCategorias"></div>
+
+<h2>🛒 Produtos</h2>
+<div id="menuProdutos"></div>
+
+<div id="carrinhoBox">
+<h3>🛒 Carrinho</h3>
+<div id="carrinho"></div>
+</div>
+
+<button onclick="irCaixa()">💳 Caixa</button>
+
+<div id="caixa" style="display:none">
+<h3>💳 Caixa</h3>
+<p>Total: <span id="totalFinal">0.00</span>€</p>
+
+<input id="palpite" placeholder="Troco">
+<button onclick="finalizar()">Finalizar</button>
+
+<p id="resultado"></p>
+</div>
+
+</div>
+
+<script>
+
+let produtos=[];
+let secoes=[];
+let missoes=[];
+let carrinho=[];
+let total=0;
+let dinheiro=30;
+let pontos=0;
+let modo="aluno";
+
+/* STORAGE */
+function carregar(){
+produtos=JSON.parse(localStorage.getItem("produtos"))||[];
+secoes=JSON.parse(localStorage.getItem("secoes"))||[];
+missoes=JSON.parse(localStorage.getItem("missoes"))||[];
+}
+
+function guardar(){
+localStorage.setItem("produtos",JSON.stringify(produtos));
+localStorage.setItem("secoes",JSON.stringify(secoes));
+localStorage.setItem("missoes",JSON.stringify(missoes));
+}
+
+/* MODOS */
+function modoAluno(){
+modo="aluno";
+carregar();
+document.getElementById("start").style.display="none";
+document.getElementById("entrada").style.display="flex";
+}
+
+function modoProfessor(){
+if(prompt("password")=="1234"){
+modo="professor";
+document.getElementById("start").style.display="none";
+document.getElementById("entrada").style.display="flex";
+document.getElementById("teacherPanel").style.display="block";
+}
+}
+
+/* ENTRAR */
+function entrar(){
+document.getElementById("entrada").style.display="none";
+document.getElementById("app").style.display="block";
+render();
+}
+
+/* HELP */
+function isProfessor(){
+return modo==="professor";
+}
+
+/* SECÇÕES */
+function criarSecao(){
+if(!isProfessor()) return;
+let n=novaSecao.value;
+if(n) secoes.push(n);
+guardar();
+render();
+}
+
+function removerSecao(i){
+if(!isProfessor()) return;
+secoes.splice(i,1);
+guardar();
+render();
+}
+
+/* PRODUTOS */
+function adicionar(){
+if(!isProfessor()) return;
+
+produtos.push({
+nome:nome.value,
+preco:parseFloat(preco.value),
+img:img.value,
+categoria:categoria.value,
+rotulo:rotulo.value
+});
+
+guardar();
+render();
+}
+
+function removerProduto(i){
+if(!isProfessor()) return;
+produtos.splice(i,1);
+guardar();
+render();
+}
+
+/* EDITAR PRODUTO */
+function editarProduto(i){
+
+if(!isProfessor()) return;
+
+let p=produtos[i];
+
+let novoNome=prompt("Novo nome:",p.nome);
+let novoPreco=prompt("Novo preço:",p.preco);
+let novaImg=prompt("Nova imagem URL:",p.img);
+let novaCategoria=prompt("Nova categoria:",p.categoria);
+let novoRotulo=prompt("Novo rótulo:",p.rotulo);
+
+produtos[i]={
+nome:novoNome,
+preco:parseFloat(novoPreco),
+img:novaImg,
+categoria:novaCategoria,
+rotulo:novoRotulo
+};
+
+guardar();
+render();
+}
+
+/* MISSÕES */
+function criarMissao(){
+if(!isProfessor()) return;
+missoes.push(missao.value);
+guardar();
+render();
+}
+
+function removerMissao(i){
+if(!isProfessor()) return;
+missoes.splice(i,1);
+guardar();
+render();
+}
+
+/* RENDER */
+function render(){
+
+let menu=document.getElementById("menuCategorias");
+menu.innerHTML="";
+
+secoes.forEach((s,i)=>{
+menu.innerHTML+=`
+<div class="categoria">
+<div onclick="abrir('${s}')">${s}</div>
+${isProfessor()?`<button onclick="removerSecao(${i})">❌</button>`:""}
+</div>`;
+});
+
+/* MISSÕES */
+document.getElementById("listaMissoes").innerHTML=
+missoes.map((m,i)=>
+`🎯 ${m} ${isProfessor()?`<button onclick="removerMissao(${i})">❌</button>`:""}<br>`
+).join("");
+
+}
+
+/* ABRIR */
+function abrir(cat){
+
+let div=document.getElementById("menuProdutos");
+div.innerHTML="";
+
+produtos.forEach((p,i)=>{
+if(p.categoria==cat){
+
+div.innerHTML+=`
+<div class="produto">
+
+<img src="${p.img}">
+<h3>${p.nome}</h3>
+
+${p.rotulo?`<div class="rotulo">🏷 ${p.rotulo}</div>`:""}
+
+<p>${parseFloat(p.preco).toFixed(2)}€</p>
+
+<button onclick="comprar('${p.nome}',${p.preco})">Comprar</button>
+
+${isProfessor()?`
+<button onclick="removerProduto(${i})">❌</button>
+<button onclick="editarProduto(${i})">✏️</button>
+`:""}
+
+</div>`;
+}
+});
+
+}
+
+/* CARRINHO */
+function comprar(n,p){
+p=Number(p);
+carrinho.push({n,p});
+total+=p;
+
+document.getElementById("total").innerText=total.toFixed(2);
+renderCarrinho();
+}
+
+function renderCarrinho(){
+let div=document.getElementById("carrinho");
+div.innerHTML="";
+carrinho.forEach(c=>{
+div.innerHTML+=`<p>🛒 ${c.n} - ${c.p.toFixed(2)}€</p>`;
+});
+}
+
+/* CAIXA */
+function irCaixa(){
+document.getElementById("caixa").style.display="block";
+document.getElementById("totalFinal").innerText=total.toFixed(2);
+}
+
+function finalizar(){
+let palpite=parseFloat(document.getElementById("palpite").value);
+let troco=dinheiro-total;
+
+if(Math.abs(palpite-troco)<0.01){
+pontos++;
+document.getElementById("resultado").innerText="✔ Certo!";
+document.getElementById("pontos").innerText=pontos;
+}else{
+document.getElementById("resultado").innerText="❌ Era "+troco.toFixed(2);
+}
+}
+
+/* INIT */
+carregar();
+render();
+
+</script>
+
+</body>
+</html>
